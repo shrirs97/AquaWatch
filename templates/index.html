@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AquaWatch | Water Quality Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">💧</span>
+            <h2>AquaWatch</h2>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <a href="#" class="nav-item active">▦ Dashboard</a>
+        <a href="#readings" class="nav-item">◉ Water Readings</a>
+        <a href="#history" class="nav-item">▤ History</a>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+            <p>Smart Water Monitoring</p>
+            <small>AquaWatch v1.0</small>
+        </div>
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Water Quality Dashboard</h1>
+                <p>Monitor and analyze water quality readings.</p>
+            </div>
+
+            <div class="online-badge">
+                <span class="status-dot"></span>
+                Live Monitoring
+            </div>
+        </header>
+
+
+        <section class="welcome-section">
+            <div>
+                <h2>Welcome to AquaWatch 👋</h2>
+                <p>Track water quality and identify unsafe conditions.</p>
+            </div>
+            <div class="water-icon">🌊</div>
+        </section>
+
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Readings</p>
+                <h2 id="totalReadings">0</h2>
+                <span>All recorded readings</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Safe Readings</p>
+                <h2 id="safeReadings">0</h2>
+                <span class="safe-text">Within configured limits</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Unsafe Readings</p>
+                <h2 id="unsafeReadings">0</h2>
+                <span class="unsafe-text">Outside configured limits</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Latest Water Status</p>
+                <h2 id="overallStatus">--</h2>
+                <span>Based on latest reading</span>
+            </div>
+
+        </section>
+
+
+        <section class="content-grid" id="readings">
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Add Water Reading</h2>
+                        <p>Enter the water quality parameters.</p>
+                    </div>
+                    <span>＋</span>
+                </div>
+
+                <form id="readingForm">
+
+                    <label for="ph">pH Value</label>
+                    <input
+                        type="number"
+                        id="ph"
+                        min="0"
+                        max="14"
+                        step="0.1"
+                        placeholder="Example: 7.2"
+                        required
+                    >
+
+                    <label for="turbidity">Turbidity (NTU)</label>
+                    <input
+                        type="number"
+                        id="turbidity"
+                        min="0"
+                        max="1000"
+                        step="0.1"
+                        placeholder="Example: 2.5"
+                        required
+                    >
+
+                    <button type="submit" id="submitButton">
+                        Submit Reading
+                    </button>
+
+                    <p id="formMessage"></p>
+
+                </form>
+
+                <div class="threshold-info">
+                    <h3>Configured Thresholds</h3>
+                    <p>pH: 6.5 – 8.5</p>
+                    <p>Turbidity: Maximum 5 NTU</p>
+                </div>
+            </div>
+
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Latest Water Readings</h2>
+                        <p>Most recently recorded measurements.</p>
+                    </div>
+                    <span>◉</span>
+                </div>
+
+                <div class="reading-box">
+                    <div>
+                        <p>pH Level</p>
+                        <h2 id="latestPh">--</h2>
+                        <small>Normal: 6.5 – 8.5</small>
+                    </div>
+                    <div class="metric-icon">🧪</div>
+                </div>
+
+                <div class="reading-box">
+                    <div>
+                        <p>Turbidity</p>
+                        <h2 id="latestTurbidity">--</h2>
+                        <small>Configured maximum: 5 NTU</small>
+                    </div>
+                    <div class="metric-icon">💧</div>
+                </div>
+
+                <div class="latest-status">
+                    <span>Water Quality Status</span>
+                    <strong id="latestStatus">No readings yet</strong>
+                </div>
+            </div>
+
+        </section>
+
+
+        <section class="panel chart-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Water Quality Trends</h2>
+                    <p>Recent pH and turbidity measurements.</p>
+                </div>
+            </div>
+
+            <canvas id="trendChart"></canvas>
+            <p class="chart-note">
+                The chart displays the latest 10 recorded readings.
+            </p>
+        </section>
+
+
+        <section class="panel history-panel" id="history">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Historical Water Readings</h2>
+                    <p>Previously recorded water quality information.</p>
+                </div>
+
+                <button class="refresh-button" onclick="loadDashboard()">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>pH Value</th>
+                            <th>Turbidity</th>
+                            <th>Status</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyTable">
+                        <tr>
+                            <td colspan="5">Loading readings...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+
+        <footer>
+            AquaWatch © 2026 | Smart Water Quality Monitoring Platform
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>
