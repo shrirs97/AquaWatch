@@ -1,0 +1,51 @@
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out AquaWatch source code'
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                echo 'Installing Python dependencies'
+                bat 'python --version'
+                bat 'python -m pip install -r requirements.txt'
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                echo 'Running AquaWatch automated tests'
+                bat 'python -m pytest -v'
+            }
+        }
+
+        stage('Build Validation') {
+            steps {
+                echo 'Validating AquaWatch Python application'
+                bat 'python -m compileall -q app.py tests'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'AquaWatch CI Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'AquaWatch CI Pipeline failed. Check the console output.'
+        }
+    }
+}
