@@ -17,3 +17,6 @@ AquaWatch is a web-based water quality monitoring application.
 - GitHub
 - Prometheus
 - Trivy
+
+
+Automated security scanning with Trivy.
