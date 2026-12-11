@@ -19,4 +19,3 @@ AquaWatch is a web-based water quality monitoring application.
 - Trivy
 
 
-Automated security scanning with Trivy.
