@@ -30,6 +30,12 @@ pipeline {
                 bat 'python -m pytest -v'
             }
         }
+        stage('Trivy Security Scan') {
+    steps {
+        echo 'Scanning AquaWatch for security vulnerabilities'
+        bat '"C:\\Tools\\Trivy\\trivy.exe" fs --scanners vuln,misconfig,secret --exit-code 1 --severity HIGH,CRITICAL .'
+    }
+}
 
         stage('Build Validation') {
             steps {
@@ -37,6 +43,7 @@ pipeline {
                 bat 'python -m compileall -q app.py tests'
             }
         }
+
     }
 
     post {
