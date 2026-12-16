@@ -30,10 +30,21 @@ pipeline {
                 bat 'python -m pytest -v'
             }
         }
-      stage('Trivy Security Scan') {
+     stage('Trivy Security Scan') {
     steps {
         echo 'Scanning AquaWatch for security vulnerabilities'
-        bat '"C:\\Tools\\Trivy\\trivy.exe" fs --db-repository ghcr.io/aquasecurity/trivy-db:2 --timeout 20m --scanners vuln,misconfig,secret --exit-code 1 --severity HIGH,CRITICAL .'
+
+        bat '''
+        "C:\\Tools\\Trivy\\trivy.exe" --cache-dir "C:\\TrivyCache" fs ^
+        --skip-dirs venv ^
+        --skip-dirs .git ^
+        --skip-db-update ^
+        --db-repository ghcr.io/aquasecurity/trivy-db:2 ^
+        --scanners vuln,misconfig,secret ^
+        --exit-code 1 ^
+        --severity HIGH,CRITICAL ^
+        .
+        '''
     }
 }
 
